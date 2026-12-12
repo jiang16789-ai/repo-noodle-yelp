@@ -1,15 +1,29 @@
-import os
+"""Instant noodles' one-line Yelp review of a 2 a.m. customer.
 
-# Revision 2: the review lands its turn in the last clause, and the two stars
-# carry the whole night: the sink, the mug, the hour, the company.
-LINE = "★★☆☆☆ 2:14 a.m., third packet this week, eaten over the sink beside the unwashed mug. Two stars. Broth: fine. Date: sad. I'm the most stable thing in your life, and I'm dissolving."
+Writes a single 180-character review to entry.txt inside $MAKEFUN_OUTPUT_DIR
+(defaults to /output). The file holds one line and no trailing newline.
+"""
+
+import os
+from pathlib import Path
+
+REVIEW = (
+    "★★☆☆☆ 2:14 a.m., third packet this week, eaten over the sink beside the unwashed mug. "
+    "Two stars. Broth: fine. Date: sad. I'm the most stable thing in your life, and I'm dissolving."
+)
+
+
+def write_review(target: Path) -> None:
+    if not REVIEW.strip():
+        raise ValueError("review text is empty: refusing to write a blank entry")
+    if "\n" in REVIEW:
+        raise ValueError("review must be a single line")
+    target.mkdir(parents=True, exist_ok=True)
+    (target / "entry.txt").write_text(REVIEW, encoding="utf-8")
 
 
 def main() -> None:
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as fh:
-        fh.write(LINE)
+    write_review(Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")))
 
 
 if __name__ == "__main__":
